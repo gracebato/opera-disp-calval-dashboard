@@ -287,5 +287,5 @@ Things to keep in mind:
 
 ---
 
-*OPERA DISP-S1: Displacement from Sentinel-1, produced by NASA JPL's OPERA project. GNSS data: Nevada Geodetic
-Laboratory (UNR).*
+<sub><i>OPERA DISP-S1: Displacement from Sentinel-1, produced by NASA JPL's OPERA project. GNSS data: Nevada
+Geodetic Laboratory (UNR).</i></sub>
