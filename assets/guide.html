@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DISP-S1 Cal/Val Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<!-- integrity: the browser refuses a file if the CDN ever serves different bytes -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"
+      integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"
+        integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"
+        integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #14181f; --ink-2: #4a5361; --ink-3: #7a8494;
+  --rule: #e2e5ea; --rule-2: #eef0f3; --accent: #1f5fae; --quote: #e9eef6;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --panel: #161a20; --ink: #e8ebf0; --ink-2: #b3bac6; --ink-3: #8a93a1;
+    --rule: #2a303a; --rule-2: #20252d; --accent: #6ea4ec; --quote: #1b2330; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216; --panel: #161a20; --ink: #e8ebf0; --ink-2: #b3bac6; --ink-3: #8a93a1;
+  --rule: #2a303a; --rule-2: #20252d; --accent: #6ea4ec; --quote: #1b2330; color-scheme: dark;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 var(--f-body) }
+.top { max-width: 860px; margin: 0 auto; padding: 16px 16px 0; font: 13px var(--f-mono);
+       display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.top a { color: var(--accent); text-decoration: none; font-weight: 500 }
+.top a:hover { text-decoration: underline }
+main { max-width: 860px; margin: 12px auto 48px; padding: 8px 32px 32px; background: var(--panel);
+       border: 1px solid var(--rule); border-radius: 10px }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.25 }
+h1 { font-size: 30px; margin: 24px 0 8px }
+h2 { font-size: 22px; margin: 36px 0 8px; padding-top: 12px; border-top: 1px solid var(--rule) }
+h3 { font-size: 17px; margin: 24px 0 6px }
+hr { display: none }
+a { color: var(--accent) }
+code { font: 13px var(--f-mono); background: var(--rule-2); padding: 1px 5px; border-radius: 4px }
+blockquote { margin: 12px 0; padding: 8px 16px; background: var(--quote); border-left: 3px solid var(--accent);
+             border-radius: 0 6px 6px 0; color: var(--ink-2) }
+blockquote p { margin: 6px 0 }
+.tablewrap { overflow-x: auto; margin: 12px 0 }
+table { border-collapse: collapse; width: 100%; font-size: 14px }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule) }
+th { font-weight: 600; color: var(--ink-2); border-bottom: 1.5px solid var(--ink-3) }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0 }
+.err { color: #b02e2e; font-family: var(--f-mono) }
+@media (max-width: 600px) { main { padding: 4px 16px 24px; border-radius: 0; border-left: 0; border-right: 0 } }
+</style>
+</head>
+<body>
+<div class="top"><a href="disp_calval_dashboard.html">← Open the DISP-S1 Cal/Val dashboard</a><a href="../DISP-S1_CalVal_dashboard_guide.md">Markdown version</a></div>
+<main id="doc"><p>Loading the guide…</p></main>
+<script>
+// The guide is kept as Markdown (../DISP-S1_CalVal_dashboard_guide.md) and rendered here. Math ($…$ and $$…$$) is
+// taken out before Markdown parsing, so Markdown never touches the TeX, then drawn with KaTeX.
+const SRC = "../DISP-S1_CalVal_dashboard_guide.md";
+function render(md) {
+  const math = [];
+  const keep = (tex, display) => `@@MATH${math.push({ tex, display }) - 1}@@`;
+  if (typeof marked === "undefined" || typeof katex === "undefined") throw new Error("renderer did not load");
+  md = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => keep(t, true))
+         .replace(/\$([^$\n]+?)\$/g, (_, t) => keep(t, false));
+  let html = marked.parse(md, { gfm: true });
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i) => {
+    const m = math[+i];
+    try { return katex.renderToString(m.tex, { displayMode: m.display, throwOnError: false }); }
+    catch (e) { return `<code>${m.tex}</code>`; }
+  });
+  const doc = document.getElementById("doc");
+  doc.innerHTML = html;
+  doc.querySelectorAll("table").forEach(t => {
+    const w = document.createElement("div"); w.className = "tablewrap";
+    t.replaceWith(w); w.appendChild(t);
+  });
+  doc.querySelectorAll('a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+}
+fetch(SRC, { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+  .then(render)
+  .catch(e => { document.getElementById("doc").innerHTML = `<p class="err">Could not load the guide (${e.message}).</p>`; });
+</script>
+</body>
+</html>
