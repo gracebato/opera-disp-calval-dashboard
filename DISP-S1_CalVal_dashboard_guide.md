@@ -53,19 +53,23 @@ Each card is one DISP-S1 frame (`F` + frame number) with its location and refere
 
 | On the card | Meaning |
 |---|---|
-| **PASS** (green) | more than 68.3 % of all pairs, over every distance, are under 5 mm/yr |
+| **PASS** (green) | more than 68.3 % of all pairs (all distance bins together) are under 5 mm/yr |
 | **FAIL** (red) | 68.3 % or fewer of the pairs are under 5 mm/yr |
 | **SPARSE GNSS** | VA1 had fewer than 20 GNSS station pairs: too few to judge, so no PASS or FAIL |
 | **NO GNSS** | VA1 had no usable GNSS station pairs |
-| **NA** | VA2 had too few pixel pairs to judge |
-| bar under each check | share of pairs under 5 mm/yr; the tick marks the 68.3 % needed to pass |
+| **NA** | VA2 had fewer than 20 pixel pairs, or none: too few to judge |
+| **NO RUN** | no validation result for this frame yet (its Period reads "no run4 result yet") |
+| bars (VA1 · GNSS station pairs, VA2 · pixel pairs) | share of pairs under 5 mm/yr, with the number of pairs; the tick marks the 68.3 % needed to pass |
 | **UPDATED · date** | the frame was reprocessed by the near-real-time (NRT) pipeline on that date with the newest products |
-| data dates | first and last acquisition in the time series that was tested |
+| Period | first and last acquisition of the time series that was tested |
+| GNSS reference | the frame's reference GNSS station (section 3.2) |
+| Time series | shown only when the frame's products form more than one series: the number of breaks and product groups (section 9) |
 
 A frame can pass VA2 and still show SPARSE GNSS for VA1: there are simply not enough GNSS stations in that frame.
 
-Cards without the UPDATED badge show older results from the original Cal/Val notebooks. Those are shown with the
-notebooks' own figures.
+Cards without the UPDATED badge show older results from the original Cal/Val notebooks, drawn with the notebooks' own
+figures. Those runs were made with the notebooks' settings, which can differ from the NRT settings described below
+(for example, the notebooks also removed outliers before VA1).
 
 ---
 
@@ -73,11 +77,13 @@ notebooks' own figures.
 
 ### 3.0 Time series and sampling pre-check
 
-**In short:** each frame's full displacement history is rebuilt first, and checked to be long and dense enough.
+**In short:** each frame's full displacement history is rebuilt first, and its sampling is checked.
 
-- The DISP-S1 products of a frame are connected into one time series, referenced to the earliest acquisition.
-- **Pre-check:** at least 80 % of the acquisitions must be 12 days apart or less, and the series must span at least
-  four years, as the requirement asks.
+- The DISP-S1 products of a frame are connected into one time series, referenced to the earliest acquisition. If the
+  products form several separate series (section 9), the longest one is used.
+- **Sampling pre-check:** the requirement asks for at least 80 % of acquisitions 12 days apart or less, over at least
+  four years. Both are computed and saved with every run. They do not change the PASS / FAIL on the card and are not
+  shown on the dashboard.
 
 ### 3.1 Velocity
 
@@ -97,10 +103,11 @@ $$
 **In short:** every velocity is measured relative to one GNSS station, the frame's reference station (for example
 SACR for F11114).
 
-- DISP-S1 is shifted so it equals the GNSS velocity at that station.
-- Some frames use the **median of a small box of pixels** around the station instead of a single pixel, which makes
-  the reference less sensitive to one noisy pixel. A pixel radius $r$ gives a $(2r+1)\times(2r+1)$ box, for example
-  7 × 7 for $r = 3$.
+- Both GNSS and DISP-S1 velocities are set to **zero at the reference station**, so every other velocity is relative to
+  it.
+- DISP-S1 velocity at a station is the **median of a small box of pixels** around it. A pixel radius $r$ gives a
+  $(2r+1)\times(2r+1)$ box: a single pixel for $r = 0$ (most frames), 7 × 7 for $r = 3$ (for example F11114). The
+  median makes the reference, and each station's value, less sensitive to one noisy pixel.
 
 ### 3.3 Masks: which pixels are used
 
@@ -125,10 +132,15 @@ SACR for F11114).
 
 ### 3.4 GNSS station screening (VA1 and time series)
 
-GNSS stations (from the Nevada Geodetic Laboratory, UNR) inside the frame are used only if they:
+GNSS stations (daily solutions from the Nevada Geodetic Laboratory, UNR) in and around the frame are listed and
+pre-screened when the station list is built. A listed station is then used only if:
 
-- have data on at least **80 %** of the days in the DISP-S1 time span; and
-- after removing a linear trend, scatter by less than **10 mm**.
+- it lies inside the DISP-S1 grid;
+- it has data on at least **80 %** of the days in the DISP-S1 time span;
+- it passes a scatter test: the spread of its line-of-sight series after removing a linear trend. The threshold,
+  carried over from the Cal/Val notebooks, is 10 compared against the series in metres, so in practice the test only
+  rejects stations with extreme jumps; and
+- a GNSS velocity can be computed for it.
 
 The GNSS east/north/up motion is projected onto the satellite's line of sight, so it can be compared with DISP-S1.
 
@@ -154,14 +166,14 @@ period. Assuming the residuals follow a Gaussian (bell-curve) distribution, the 
 68 % of them (one standard deviation, $1\sigma$) fall below 5 mm/yr.
 
 A pair **passes** when $|\Delta_{ij}| < 5$ mm/yr. With $N$ stations there are $N(N-1)/2$ pairs, for example 13
-stations give 78 pairs. Only pairs 0.1–50 km apart are counted.
+stations give 78 pairs. Only pairs 0.1–50 km apart are counted, and the reference station takes part like any other.
 
 ---
 
 ## 5. VA2 · InSAR residual analysis
 
-**In short:** pick one million random pairs of pixels and compare their velocities. Over stable ground the two should
-match, so any difference is measurement noise.
+**In short:** pick one million random pixels, pair them up, and compare the velocities in each pair. Over stable ground
+the two should match, so any difference is measurement noise.
 
 For a random pixel pair $a, b$:
 
@@ -169,11 +181,12 @@ $$
 \Delta_{ab} = \big| v^{\text{DISP}}_a - v^{\text{DISP}}_b \big|
 $$
 
-A pair passes when $\Delta_{ab} < 5$ mm/yr, again only for pairs 0.1–50 km apart.
+The one million pixels make 500,000 pairs. Only pairs 0.1–50 km apart are counted, so the total in the table is
+smaller (for example about 96,000 for F11114). A pair passes when $\Delta_{ab} < 5$ mm/yr.
 
 - VA2 measures the **noise** of DISP-S1 over *negligibly deforming* ground: high-coherence pixels kept by the
-  reliability mask, with strongly deforming areas removed by the z-score test (section 3.3). Areas known to deform
-  can also be left out with a fixed mask.
+  reliability mask, with strongly deforming areas removed by the z-score test (section 3.3). Some notebook-era runs
+  also left out a fixed area known to deform; the NRT runs do not.
 - If the frame has real deformation (volcanoes, subsidence, landslides), it shows up as larger differences, so a
   low VA2 score can mean *real motion* as well as *noise*.
 - The random draw is the same each time it is run (fixed seed), so results can be reproduced.
@@ -199,11 +212,12 @@ $$
 \text{PASS if } \text{passed pc}_{\text{Total}} > 0.683
 $$
 
-**Residual vs distance chart:** each dot is a pair (for VA2, a density shading of the million pairs). The dashed line
-is the 5 mm/yr requirement.
+**Residual vs distance chart:** for VA1 each dot is a station pair; for VA2 the shading shows how many pixel pairs fall
+at each distance and residual. Green and red backgrounds split at the 5 mm/yr requirement (dashed line).
 
-**68.3 % quantile bars:** for each bin, the value below which 68.3 % of the pairs fall. A bar under the 5 mm/yr line
-(green) means the bin passes.
+**68.3 % quantile bars:** for each bin, the value below which 68.3 % of the pairs fall (the $1\sigma$ level for
+Gaussian errors). The bar is green when the bin passes (more than 68.3 % of its pairs under 5 mm/yr), red when it
+fails.
 
 A single bin can fail while the total still passes, and the reverse. The total is what counts for the card.
 
@@ -211,15 +225,16 @@ A single bin can fail while the total still passes, and the reverse. The total i
 
 ## 7. Map and velocity panels
 
-- **LOS velocity map:** DISP-S1 velocity after masking, in mm/yr (colour scale shown with the map). Grey or empty areas
-  were masked out.
-- **GNSS stations:** coloured by how well DISP-S1 matches GNSS at that station. Green means within ±5 mm/yr. The
-  reference station is drawn separately; stations rejected by the screening (section 3.4) are shown as rejected.
+- **LOS velocity map:** DISP-S1 velocity relative to the reference station, after all masks including outlier removal
+  (the VA2 velocity), in mm/yr. Empty areas were masked out.
+- **GNSS stations:** green when the station's residual is under 5 mm/yr in size, red when it is 5 mm/yr or more;
+  outlined when the station was rejected by the screening (section 3.4).
 - **Velocity at GNSS stations:** GNSS velocity against DISP-S1 velocity, one point per station. Points on the
-  diagonal agree perfectly. The header counts how many stations are within ±5 mm/yr. The **residual** of a station is
+  dashed diagonal agree perfectly; the shaded band is ±5 mm/yr around it. The header counts how many stations are
+  within ±5 mm/yr. The **residual** of a station is
 
   $$
-  r_i = v^{\text{DISP}}_i - v^{\text{GNSS}}_i \quad\text{(mm/yr)}
+  r_i = v^{\text{GNSS}}_i - v^{\text{DISP}}_i \quad\text{(mm/yr)}
   $$
 
 ---
@@ -245,7 +260,7 @@ Statistics, computed over the dates both have ($n$ dates), **in millimetres**:
 | Statistic | Formula | Meaning |
 |---|---|---|
 | **RMSE** | $\sqrt{\frac{1}{n}\sum_t \big(d^{\text{GNSS}}(t) - d^{\text{DISP}}(t)\big)^2}$ | typical size of the difference; large single misses weigh heavily |
-| **MAD** | $\mathrm{median}_t \big\lvert e(t) - \mathrm{median}(e) \big\rvert$, with $e = d^{\text{GNSS}} - d^{\text{DISP}}$ | spread of the difference, insensitive to a few outliers |
+| **MAD** | $\mathrm{median}_t \big\lvert e(t) - \mathrm{median}(e) \big\rvert$, with $e = d^{\text{DISP}} - d^{\text{GNSS}}$ | spread of the difference, insensitive to a few outliers |
 | **r** | Pearson correlation of the two series | 1 = they rise and fall together, 0 = unrelated |
 
 Things to keep in mind:
@@ -253,11 +268,12 @@ Things to keep in mind:
 - The time-series RMSE is in **mm** (a displacement). The velocity numbers elsewhere are in **mm/yr** (a rate).
 - The **reference station** itself shows a small non-zero RMSE when a box median is used: GNSS there is exactly zero
   by definition, while the single pixel differs slightly from its box's median.
-- RMSE usually grows with distance from the reference station. Atmospheric delays and other effects that vary over
+- RMSE often grows with distance from the reference station. Atmospheric delays and other effects that vary over
   tens of kilometres affect each date differently and largely average out in the velocity, but not in the
   date-by-date displacement.
-- Clicking a station opens four panels: both time series, GNSS against DISP-S1 on common dates, the histogram of
-  their differences, and the differences over time.
+- Clicking a station opens four panels: **LOS displacement** (both series), **DISP − GNSS on common dates** (the
+  difference over time), **GNSS vs DISP** (one against the other, with the RMSE) and **Differences** (histogram of
+  DISP − GNSS, in mm).
 
 ---
 
@@ -265,11 +281,13 @@ Things to keep in mind:
 
 **In short:** shows which DISP-S1 products the time series is built from, and whether it is one continuous series.
 
-- Each DISP-S1 product measures displacement between a **reference date** and a **secondary date**. A dot on the
-  chart is one product.
+- Each DISP-S1 product measures displacement between a **reference date** and a **secondary date**. Each row of the
+  chart is one reference date (small square); each tick on the row is one product, placed at its secondary date and
+  coloured by product group.
+- The lightly shaded band is the period tested by the selected run.
 - Products that share dates link together into a **product group**: a continuous time series.
-- A **time series break** is a gap where no product links the dates before to the dates after (for example, after a
-  long pause in acquisitions). The label shows the gap length, e.g. `time series break · 1332 d (3.6 years)`.
+- A **time series break** (shaded yellow) is a gap where no product links the dates before to the dates after (for
+  example, after a long pause in acquisitions). The label shows the gap length, e.g. `time series break · 1332 d (3.6 years)`.
 - After a break, a new group starts (**time series restart**). Displacement in the new group is not tied to the
   previous one, so the two cannot be joined directly. The tests use the longest group.
 
