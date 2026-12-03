@@ -212,12 +212,14 @@ $$
 \text{PASS if } \text{passed pc}_{\text{Total}} > 0.683
 $$
 
-**Residual vs distance chart:** for VA1 each dot is a station pair; for VA2 the shading shows how many pixel pairs fall
-at each distance and residual. Green and red backgrounds split at the 5 mm/yr requirement (dashed line).
+**Residual vs distance chart:** green and red backgrounds split at the 5 mm/yr requirement (dashed line).
 
-**68.3 % quantile bars:** for each bin, the value below which 68.3 % of the pairs fall (the $1\sigma$ level for
-Gaussian errors). The bar is green when the bin passes (more than 68.3 % of its pairs under 5 mm/yr), red when it
-fails.
+- **VA1:** each dot is a station pair. For each bin, an outlined bar reaches the **68.3 % quantile**, the value below
+  which 68.3 % of the pairs fall (the $1\sigma$ level for Gaussian errors): green when the bin passes, red when it fails.
+- **VA2:** each bin shows a **violin**, the shape of the distribution of its pixel-pair residuals: wide where many
+  pairs fall, narrow where few do (width grows with the square root of the count, so the tails stay visible). The dot
+  is the median, the bold line is the bin's 68.3 % level (green = bin passes, red = fails), and the number on top is
+  the share of the bin's pairs under 5 mm/yr.
 
 A single bin can fail while the total still passes, and the reverse. The total is what counts for the card.
 
