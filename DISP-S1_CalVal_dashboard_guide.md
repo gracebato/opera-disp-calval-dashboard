@@ -221,6 +221,49 @@ $$
   is the median, the bold line is the bin's 68.3 % level (green = bin passes, red = fails), and the number on top is
   the share of the bin's pairs under 5 mm/yr.
 
+### How to read a VA2 violin
+
+**In short:** each violin is one distance bin, holding all the random pixel pairs whose two pixels are that far
+apart. A short violin, wide at the bottom, means low noise. The bin passes when its bold line is below the dashed line.
+
+**Axes**
+
+- **Horizontal:** distance between the two pixels, in 5 km bins from 0.1 to 50 km. One violin per bin.
+- **Vertical:** how different the two pixels' velocities are, $|v_a - v_b|$ in mm/yr. It is never negative, so every
+  violin sits on 0.
+
+**The marks**
+
+| Mark | Meaning |
+|---|---|
+| **Width** | how many pairs have that difference: wide = many, narrow = few. The left and right halves are mirror images; the sides mean nothing |
+| **Dot** | the median: half of the pairs differ by less than this |
+| **Bold line** | the 68.3 % level: 68.3 % of the pairs differ by less than this. Green = bin passes, red = fails |
+| **Number on top** | share of the bin's pairs that differ by less than 5 mm/yr |
+| **Dashed line** | the 5 mm/yr requirement |
+
+**Does the bin pass?** Check where the bold line sits. Below the dashed line means more than 68.3 % of the pairs are
+under 5 mm/yr, so the bin passes. That is the same as the number on top being above 68.3 %.
+
+**Reading the shape.** VA2 assumes the ground is mostly stable, so the differences are measurement noise.
+
+- **Short and wide at the bottom:** most pairs agree closely, so the noise is low.
+- **A long thin tail upward:** a few pairs differ a lot. That can be noisy pixels or areas that really move.
+- **Violins rising as distance grows:** the noise grows with distance. This is normal: atmospheric effects make
+  faraway pixels differ more. If any bins fail, the longest distances usually fail first.
+- **A bulge or second lump higher up:** often real deformation, such as a volcano or subsidence, that the masks did
+  not remove. A low VA2 score can therefore mean real motion, not only noise.
+
+Each violin is scaled to the same maximum width, so compare their **shapes**, not their sizes. The number of pairs in
+each bin is in the table.
+
+**Example: F11114 (data to 2026-11-29).**
+
+- Medians are about 1 mm/yr, and the 68.3 % lines sit around 1.6–2 mm/yr, well under 5.
+- The lines rise slightly from 0 km to 50 km, which is the normal distance effect.
+- The tails thin out by about 7 mm/yr.
+- 96–98 % of the pairs are under 5 mm/yr in every bin, so the frame passes comfortably.
+
 A single bin can fail while the total still passes, and the reverse. The total is what counts for the card.
 
 ---
