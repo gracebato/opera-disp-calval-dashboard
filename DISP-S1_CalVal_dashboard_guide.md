@@ -11,10 +11,17 @@ Each section starts with a short **In short** line, followed by the details and,
 **In short:** OPERA DISP-S1 measures how fast the ground moves toward or away from the satellite (in millimetres per
 year). The dashboard checks, frame by frame, that these speeds are accurate enough.
 
-The OPERA requirement for the long-term (secular) ground velocity is:
+The OPERA requirement for DISP-S1 is:
 
-> For two points between **0.1 km and 50 km apart**, the error in their **relative velocity** must be under
-> **5 mm/yr** for at least **68.3 %** of point pairs.
+> *The Sentinel-1 DISP product (DISP-S1) shall measure surface displacement rates from a single LOS geometry with an
+> uncertainty of 5 mm per year or better over spatial scales between 0.1 and 50 km, based on four years of regularly
+> sampled Sentinel-1 A/B data. This requirement applies to at least 80% of Sentinel-1 acquisitions with a 12-day
+> repeat or better, using VV-polarization imagery in IW mode, in regions where the interferometric signal is
+> maintained (i.e., coherence > 0.5).*
+
+In practice: for two points between **0.1 km and 50 km apart**, the error in their **relative velocity** must be
+under **5 mm/yr** for at least **68.3 %** of point pairs. Over the whole programme, at least 80 % of the validation
+sites must meet it.
 
 - **Relative velocity**: InSAR measures motion of one point *compared with another*, never the absolute motion of a
   single point. So the test is always run on **pairs of points**.
@@ -28,8 +35,15 @@ Two independent checks are run:
 | **VA1 · Direct GNSS comparison** | DISP-S1 against GNSS stations on the ground | yes |
 | **VA2 · InSAR residual analysis** | DISP-S1 against itself, over ground assumed to be stable | no |
 
-Both approaches are described in detail in the DISP-S1 validation paper:
-[IEEE Xplore, document 11489051](https://ieeexplore.ieee.org/document/11489051).
+Both approaches, and the results for the first set of validation frames, are described in Section V of:
+
+> S. Staniewicz, S. Mirzaee, H. Fattahi, T. Oliver-Cabrera, E. Havazli, G. Gunter, S.-Y. Jeon, M. G. Bato, J. Kim,
+> S. S. Sangha, B. D. Chapman, A. L. Handwerger, M. Govorcin, P. Agram, and D. P. S. Bekaert, "Near-Real-Time InSAR
+> Phase Estimation for Large-Scale Surface Displacement Monitoring," *IEEE Transactions on Geoscience and Remote
+> Sensing*, vol. 64, art. 5207116, 2026. [doi:10.1109/TGRS.2026.3685947](https://doi.org/10.1109/TGRS.2026.3685947)
+> (open access).
+
+Because DISP-S1 is a frame-based product, the validation is done frame by frame.
 
 ---
 
@@ -56,6 +70,14 @@ notebooks' own figures.
 ---
 
 ## 3. Steps shared by both checks
+
+### 3.0 Time series and sampling pre-check
+
+**In short:** each frame's full displacement history is rebuilt first, and checked to be long and dense enough.
+
+- The DISP-S1 products of a frame are connected into one time series, referenced to the earliest acquisition.
+- **Pre-check:** at least 80 % of the acquisitions must be 12 days apart or less, and the series must span at least
+  four years, as the requirement asks.
 
 ### 3.1 Velocity
 
@@ -87,8 +109,9 @@ SACR for F11114).
 1. **Temporal coherence ≥ 0.6.** Coherence (0 to 1) measures how consistent the radar signal is over time. Low
    values (water, dense vegetation, fast-changing surfaces) mean noisy measurements.
 2. **No-data pixels** (exactly zero) are removed.
-3. **Reliability ≥ 90 %.** Each DISP-S1 product flags pixels it recommends using. A pixel is kept only if it was
-   recommended in at least 90 % of the processing periods (ministacks).
+3. **Reliability ≥ 90 %.** Each DISP-S1 product has a *recommended mask*, which combines the water mask, temporal
+   coherence (< 0.6 flagged) and phase similarity (< 0.5 flagged) to mark stable, coherent pixels. A pixel is kept
+   only if it was recommended in at least 90 % of the processing periods (ministacks).
 4. **Outlier removal (VA2 only).** Pixels whose velocity is far from the rest of the frame are removed using the
    *modified z-score*:
 
@@ -123,7 +146,12 @@ $$
 $$
 
 This is called a **double difference**: one difference between stations, one between the two techniques. Subtracting
-between stations removes anything common to both (such as the choice of reference).
+between stations removes anything common to both (such as the choice of reference). This follows the NISAR
+validation approach for secular deformation.
+
+The GNSS LOS velocities are computed over the same time span as the DISP-S1 velocities, so both describe the same
+period. Assuming the residuals follow a Gaussian (bell-curve) distribution, the frame meets the requirement when about
+68 % of them (one standard deviation, $1\sigma$) fall below 5 mm/yr.
 
 A pair **passes** when $|\Delta_{ij}| < 5$ mm/yr. With $N$ stations there are $N(N-1)/2$ pairs, for example 13
 stations give 78 pairs. Only pairs 0.1–50 km apart are counted.
@@ -143,7 +171,9 @@ $$
 
 A pair passes when $\Delta_{ab} < 5$ mm/yr, again only for pairs 0.1–50 km apart.
 
-- VA2 assumes most of the frame does not really move. Areas known to deform can be left out with a mask.
+- VA2 measures the **noise** of DISP-S1 over *negligibly deforming* ground: high-coherence pixels kept by the
+  reliability mask, with strongly deforming areas removed by the z-score test (section 3.3). Areas known to deform
+  can also be left out with a fixed mask.
 - If the frame has real deformation (volcanoes, subsidence, landslides), it shows up as larger differences, so a
   low VA2 score can mean *real motion* as well as *noise*.
 - The random draw is the same each time it is run (fixed seed), so results can be reproduced.
