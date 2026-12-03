@@ -85,7 +85,7 @@ notebooks' own figures.
 velocity.
 
 $$
-d(t) \approx v \, t + c \quad\Rightarrow\quad v = \text{slope, in mm/yr}
+d(t) \approx v \cdot t + c \quad\Rightarrow\quad v = \text{slope, in mm/yr}
 $$
 
 - All motion is along the **line of sight (LOS)**, the direction from the ground to the satellite.
@@ -116,7 +116,7 @@ SACR for F11114).
    *modified z-score*:
 
    $$
-   z_i = 0.6745 \, \frac{|v_i - \tilde v|}{\mathrm{MAD}}, \qquad \text{removed if } z_i > 2
+   z_i = 0.6745 \cdot \frac{|v_i - \tilde v|}{\mathrm{MAD}}, \qquad \text{removed if } z_i > 2
    $$
 
    where $\tilde v$ is the median velocity and MAD is the median absolute deviation (a robust "spread"). The
@@ -142,7 +142,7 @@ and according to DISP-S1. If both agree, the difference is close to zero.
 For stations $i$ and $j$:
 
 $$
-\Delta_{ij} \;=\; \big(v^{\text{GNSS}}_i - v^{\text{GNSS}}_j\big) \;-\; \big(v^{\text{DISP}}_i - v^{\text{DISP}}_j\big)
+\Delta_{ij} = \big(v^{\text{GNSS}}_i - v^{\text{GNSS}}_j\big) - \big(v^{\text{DISP}}_i - v^{\text{DISP}}_j\big)
 $$
 
 This is called a **double difference**: one difference between stations, one between the two techniques. Subtracting
@@ -166,7 +166,7 @@ match, so any difference is measurement noise.
 For a random pixel pair $a, b$:
 
 $$
-\Delta_{ab} \;=\; \big|\,v^{\text{DISP}}_a - v^{\text{DISP}}_b\,\big|
+\Delta_{ab} = \big| v^{\text{DISP}}_a - v^{\text{DISP}}_b \big|
 $$
 
 A pair passes when $\Delta_{ab} < 5$ mm/yr, again only for pairs 0.1–50 km apart.
@@ -196,7 +196,7 @@ Both checks sort their pairs into **10 distance bins** between 0.1 and 50 km (ab
 $$
 \text{passed pc} = \frac{\#\{\text{pairs with } |\Delta| < 5\ \text{mm/yr}\}}{\#\{\text{pairs}\}},
 \qquad
-\text{PASS if } \text{passed pc}_{\text{Total}} > 68.3\,\%
+\text{PASS if } \text{passed pc}_{\text{Total}} > 0.683
 $$
 
 **Residual vs distance chart:** each dot is a pair (for VA2, a density shading of the million pairs). The dashed line
@@ -237,7 +237,7 @@ How the two series are lined up:
    then shifted by the median difference to GNSS over the dates both have:
 
 $$
-d^{\text{DISP}}(t) \;\leftarrow\; d^{\text{DISP}}(t) - \operatorname{median}_t\!\big(d^{\text{DISP}}(t) - d^{\text{GNSS}}(t)\big)
+d^{\text{DISP}}(t) \leftarrow d^{\text{DISP}}(t) - \mathrm{median}_t \big(d^{\text{DISP}}(t) - d^{\text{GNSS}}(t)\big)
 $$
 
 Statistics, computed over the dates both have ($n$ dates), **in millimetres**:
@@ -245,7 +245,7 @@ Statistics, computed over the dates both have ($n$ dates), **in millimetres**:
 | Statistic | Formula | Meaning |
 |---|---|---|
 | **RMSE** | $\sqrt{\frac{1}{n}\sum_t \big(d^{\text{GNSS}}(t) - d^{\text{DISP}}(t)\big)^2}$ | typical size of the difference; large single misses weigh heavily |
-| **MAD** | $\operatorname{median}_t\big\lvert e(t) - \operatorname{median}(e)\big\rvert$, with $e = d^{\text{GNSS}} - d^{\text{DISP}}$ | spread of the difference, insensitive to a few outliers |
+| **MAD** | $\mathrm{median}_t \big\lvert e(t) - \mathrm{median}(e) \big\rvert$, with $e = d^{\text{GNSS}} - d^{\text{DISP}}$ | spread of the difference, insensitive to a few outliers |
 | **r** | Pearson correlation of the two series | 1 = they rise and fall together, 0 = unrelated |
 
 Things to keep in mind:
