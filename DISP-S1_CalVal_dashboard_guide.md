@@ -64,6 +64,8 @@ Each card is one DISP-S1 frame (`F` + frame number) with its location and refere
 | Period | first and last acquisition of the time series that was tested |
 | GNSS reference | the frame's reference GNSS station (section 3.2) |
 | Time series | shown only when the frame's products form more than one series: the number of breaks and product groups (section 9) |
+| **PIECE i OF n** | the frame's time series is broken, and each product group is tested on its own (section 3.0); this card is one group |
+| Note | why part of a result is missing, e.g. no GNSS time series because the reference station is masked out in that period |
 
 A frame can pass VA2 and still show SPARSE GNSS for VA1: there are simply not enough GNSS stations in that frame.
 
@@ -80,7 +82,10 @@ figures. Those runs were made with the notebooks' settings, which can differ fro
 **In short:** each frame's full displacement history is rebuilt first, and its sampling is checked.
 
 - The DISP-S1 products of a frame are connected into one time series, referenced to the earliest acquisition. If the
-  products form several separate series (section 9), the longest one is used.
+  products form several separate series (section 9), the longest one is used, unless the frame is evaluated
+  **piecewise**: then every series is tested on its own and gets its own card ("PIECE 1 OF 2", "PIECE 2 OF 2"), with
+  its own VA1, VA2 and GNSS time series. A piece shorter than four years still gets PASS / FAIL; the sampling
+  pre-check below records that it is short.
 - **Sampling pre-check:** the requirement asks for at least 80 % of acquisitions 12 days apart or less, over at least
   four years. Both are computed and saved with every run. They do not change the PASS / FAIL on the card and are not
   shown on the dashboard.
@@ -334,7 +339,8 @@ Things to keep in mind:
 - A **time series break** (shaded yellow) is a gap where no product links the dates before to the dates after (for
   example, after a long pause in acquisitions). The label shows the gap length, e.g. `time series break · 1332 d (3.6 years)`.
 - After a break, a new group starts (**time series restart**). Displacement in the new group is not tied to the
-  previous one, so the two cannot be joined directly. The tests use the longest group.
+  previous one, so the two cannot be joined directly. The tests use the longest group, or every group separately for
+  a frame evaluated piecewise (section 3.0).
 
 ---
 
